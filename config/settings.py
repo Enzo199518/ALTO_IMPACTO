@@ -25,6 +25,9 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
 ]
 
+# Permite mostrar la aplicación dentro de un iframe.
+X_FRAME_OPTIONS = "ALLOWALL"
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
