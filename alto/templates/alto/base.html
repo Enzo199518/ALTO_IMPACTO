@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Eventos de alto impacto{% endblock %} · CENS</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'alto/img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'alto/css/cens.css' %}">
+</head>
+<body>
+  <header class="barra">
+    <div class="barra__interior">
+      <a class="barra__marca" href="{% url 'alto:inicio' %}" aria-label="CENS Grupo EPM, ir al inicio">
+        <img src="{% static 'alto/img/logo-cens-negativo.svg' %}" alt="CENS Grupo EPM" width="95" height="54">
+      </a>
+      <div class="barra__titulo">
+        <h1>Eventos de alto impacto</h1>
+        <p>Resolución CREG 015 de 2018 · Informe de eventos</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    Centrales Eléctricas del Norte de Santander S.A. E.S.P. · Grupo EPM
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

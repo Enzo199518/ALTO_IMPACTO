@@ -1,0 +1,42 @@
+{% extends "alto/base.html" %}
+
+{% block titulo %}Informe listo{% endblock %}
+
+{% block contenido %}
+  <section class="tarjeta" aria-labelledby="t-resumen">
+    <h2 id="t-resumen">Informe listo para descargar</h2>
+    <p class="nota">Maniobras incluidas: <strong>{{ maniobras|join:", " }}</strong></p>
+
+    <dl class="cifras">
+      <div><dt>Registros de la data</dt><dd>{{ diag.filas_originales }}</dd></div>
+      <div><dt>Eliminados por estar menos de 3 horas sin servicio</dt><dd>{{ diag.menos_3h }}</dd></div>
+      <div><dt>Eliminados por no tener IUA</dt><dd>{{ diag.sin_iua }}</dd><dd class="ayuda">{{ diag.nodos_sin_iua }} transformadores</dd></div>
+      <div><dt>Eliminados por tener 0 usuarios</dt><dd>{{ diag.ui_cero }}</dd></div>
+      <div class="cifras__total"><dt>Registros en el informe</dt><dd>{{ diag.filas }}</dd></div>
+    </dl>
+
+    {% if diag.causas_sin_codigo %}
+      <div class="alerta alerta--aviso" role="status">
+        Descripciones CREG sin código de causa (la columna CAUSA_EVENTO queda vacía): {{ diag.causas_sin_codigo|join:", " }}
+      </div>
+    {% endif %}
+
+    <div class="acciones">
+      <a class="btn btn--primario btn--grande" href="{% url 'alto:descargar' %}" download>Descargar {{ nombre }}</a>
+      <a class="btn btn--secundario" href="{% url 'alto:inicio' %}">Volver y ajustar</a>
+    </div>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-muestra">
+    <h2 id="t-muestra">Vista previa (primeros {{ muestra|length }} registros)</h2>
+    <div class="tabla-envoltorio">
+      <table class="tabla">
+        <thead><tr>{% for c in columnas %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for fila in muestra %}<tr>{% for celda in fila %}<td>{{ celda }}</td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if restantes != "0" %}<p class="ayuda">… y {{ restantes }} registros más en el archivo.</p>{% endif %}
+  </section>
+{% endblock %}

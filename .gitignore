@@ -1,0 +1,25 @@
+# Credenciales y configuración local (la conexión a Oracle va en .env)
+.env
+.env.*
+
+# Datos reales: lecturas de S0019_DATA, archivos de IUA e informes generados
+run/
+salidas/
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+db.sqlite3
+staticfiles/
+media/
+
+# Temporales del sistema y del editor
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

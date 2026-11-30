@@ -1,0 +1,7 @@
+Django==5.2.15
+pandas==3.0.3
+SQLAlchemy==2.0.50
+oracledb==4.0.1
+python-dotenv==1.2.2
+openpyxl==3.1.5
+whitenoise==6.12.0

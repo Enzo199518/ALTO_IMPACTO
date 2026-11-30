@@ -1,0 +1,189 @@
+{% extends "alto/base.html" %}
+{% load static %}
+
+{% block contenido %}
+
+  {% for mensaje in errores %}
+    <div class="alerta alerta--error" role="alert">{{ mensaje }}</div>
+  {% endfor %}
+  {% for mensaje in avisos %}
+    <div class="alerta alerta--aviso" role="status">{{ mensaje }}</div>
+  {% endfor %}
+  {% if exito %}
+    <div class="alerta alerta--exito" role="status">{{ exito }}</div>
+  {% endif %}
+
+  <section class="tarjeta" aria-labelledby="t-consulta">
+    <h2 id="t-consulta"><span class="paso">1</span>Consulta Eventos de Alto Impacto</h2>
+    {% if consultando %}
+      <div class="progreso" id="progreso" role="status" aria-live="polite"
+           data-url="{% url 'alto:estado_consulta' %}" data-hay-datos="{% if hay_consulta %}1{% else %}0{% endif %}">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="progreso-texto">
+          {% if hay_consulta %}Actualizando{% else %}Leyendo{% endif %} S0019_DATA y evaluando maniobras…
+          <strong id="segundos">0</strong> s
+          <span class="ayuda">(puede tardar un par de minutos)</span>
+        </span>
+        <button type="button" class="btn btn--secundario" id="ver-actualizado" hidden>Ver datos actualizados</button>
+      </div>
+    {% endif %}
+
+    {% if hay_consulta %}
+      <p class="nota nota--datos">
+        Última lectura: {{ consultado_en }} · {{ rango_consultado }} ·
+        mercado: <strong>{{ mercado }}</strong> usuarios (30 % = {{ umbral_mercado }}).
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-iua">
+    <h2 id="t-iua"><span class="paso">2</span>Archivo de IUA de los transformadores</h2>
+    <form method="post" action="{% url 'alto:cargar_iua' %}" enctype="multipart/form-data" class="fila">
+      {% csrf_token %}
+      <div class="campo campo--ancho">
+        <label for="archivo">Archivo de transformadores: código (NODO), IUA y CantidadClientes</label>
+        <input type="file" id="archivo" name="archivo" accept=".xlsx,.xlsm,.xls,.csv,.txt" required>
+      </div>
+      <button type="submit" class="btn btn--secundario">Cargar archivo IUA</button>
+    </form>
+
+    {% if iua %}
+      <p class="estado estado--ok">
+        <span class="punto" aria-hidden="true"></span>
+        <strong>{{ iua.archivo }}</strong> · {{ iua.total }} transformadores con IUA
+      </p>
+    {% else %}
+      <p class="estado estado--pendiente"><span class="punto" aria-hidden="true"></span>Aún no hay un archivo de IUA cargado.</p>
+    {% endif %}
+
+    {% if iua_pendiente %}
+      <form method="post" action="{% url 'alto:elegir_columnas_iua' %}" class="recuadro">
+        {% csrf_token %}
+        <p><strong>{{ iua_pendiente.archivo }}</strong>: no pude identificar las columnas solas. Indica cuál es cuál.</p>
+        <div class="fila">
+          <div class="campo">
+            <label for="col_nodo">Código del transformador (NODO)</label>
+            <select id="col_nodo" name="col_nodo">
+              {% for col in iua_pendiente.columnas %}<option value="{{ col }}" {% if col == iua_pendiente.col_nodo %}selected{% endif %}>{{ col }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="campo">
+            <label for="col_iua">Código IUA</label>
+            <select id="col_iua" name="col_iua">
+              {% for col in iua_pendiente.columnas %}<option value="{{ col }}" {% if col == iua_pendiente.col_iua %}selected{% endif %}>{{ col }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="campo">
+            <label for="col_clientes">Usuarios (CantidadClientes)</label>
+            <select id="col_clientes" name="col_clientes">
+              {% for col in iua_pendiente.columnas %}<option value="{{ col }}" {% if col == iua_pendiente.col_clientes %}selected{% endif %}>{{ col }}</option>{% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn--primario">Aceptar columnas</button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+
+  {% if hay_consulta %}
+  <form method="post" action="{% url 'alto:exportar' %}" id="form-informe">
+    {% csrf_token %}
+
+    <section class="tarjeta" aria-labelledby="t-maniobras">
+      <h2 id="t-maniobras"><span class="paso">3</span>Maniobras de alto impacto</h2>
+      <p class="nota">
+        Un evento es de <strong>alto impacto</strong> si afecta a más de <strong>50.000 usuarios</strong>, o a más del
+        <strong>30 %</strong> de los usuarios del mercado, por un periodo mayor o igual a <strong>3 horas</strong>.
+        El análisis se hace <strong>por maniobra</strong>.
+      </p>
+      {% if maniobras %}
+        <div class="fila fila--herramientas">
+          <div class="campo campo--ancho">
+            <label for="filtro-maniobras">Buscar maniobra</label>
+            <input type="search" id="filtro-maniobras" placeholder="Código de la maniobra">
+          </div>
+        </div>
+        <p class="nota nota--datos" id="resumen-maniobras" aria-live="polite"></p>
+        <div class="tabla-envoltorio tabla-envoltorio--alta">
+          <table class="tabla" id="tabla-maniobras">
+            <thead>
+              <tr>
+                <th scope="col"><input type="checkbox" id="marcar-todos" aria-label="Marcar todas las maniobras"></th>
+                <th scope="col">Maniobra</th>
+                <th scope="col">Descripción (DESCRIPCIÓN_EVENTO)</th>
+                <th scope="col">Fecha estimada de restablecimiento</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Inicio</th>
+                <th scope="col">Fin</th>
+                <th scope="col" class="num">Usuarios ≥ 3 h</th>
+                <th scope="col" class="num">% mercado</th>
+                <th scope="col">Criterio</th>
+                <th scope="col">Evento</th>
+                <th scope="col">Regionales</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in maniobras %}
+              <tr data-maniobra="{{ m.maniobra }}">
+                <td><input type="checkbox" name="maniobras" value="{{ m.maniobra }}" class="chk-maniobra" aria-label="Incluir la maniobra {{ m.maniobra }}" {% if m.marcada %}checked{% endif %}></td>
+                <th scope="row">{{ m.maniobra }}</th>
+                <td><input type="text" name="desc|{{ m.maniobra }}" value="{{ m.descripcion }}" maxlength="250" class="desc-evento" placeholder="Breve descripción del evento" aria-label="Descripción de la maniobra {{ m.maniobra }}"></td>
+                <td>
+                  {% if m.abierta %}
+                    <input type="datetime-local" step="1" name="est|{{ m.maniobra }}" value="{{ m.valor }}" class="fecha-estimada" aria-label="Fecha estimada de la maniobra {{ m.maniobra }}">
+                  {% else %}
+                    <span class="ayuda">Restablecida</span>
+                  {% endif %}
+                </td>
+                <td>{% if m.abierta %}<span class="insignia insignia--abierto">ABIERTA</span>{% else %}<span class="insignia insignia--cerrado">CERRADA</span>{% endif %}</td>
+                <td>{{ m.inicio }}</td>
+                <td>{{ m.fin }}</td>
+                <td class="num">{{ m.usuarios }}</td>
+                <td class="num">{{ m.pct }} %</td>
+                <td>{{ m.criterios }}</td>
+                <td>{{ m.evento }}</td>
+                <td>{{ m.regionales }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="vacio">No hay maniobras de alto impacto en los últimos {{ dias_consulta }} días.</p>
+      {% endif %}
+    </section>
+
+    {% if maniobras %}
+    <div class="acciones">
+      <button type="submit" class="btn btn--primario btn--grande">Generar informe CSV</button>
+      <button type="submit" formaction="{% url 'alto:vista_previa' %}" class="btn btn--secundario" id="btn-vista-previa">Vista previa (5 registros)</button>
+      <span class="ayuda">Antes de descargar verás un resumen de los registros incluidos y excluidos.</span>
+    </div>
+    {% endif %}
+  </form>
+
+  {% if vista %}
+  <section class="tarjeta" aria-labelledby="t-vista">
+    <h2 id="t-vista"><span class="paso">4</span>Vista previa del informe</h2>
+    <p class="nota">
+      Primeros {{ vista.muestra|length }} registros de {{ vista.total }} que se exportarían de las maniobras:
+      <strong>{{ vista.maniobras }}</strong>. Aún no se ha generado ningún archivo.
+    </p>
+    {% if vista.aviso %}<div class="alerta alerta--aviso" role="status">{{ vista.aviso }}</div>{% endif %}
+    <div class="tabla-envoltorio">
+      <table class="tabla" id="tabla-vista-previa">
+        <thead><tr>{% for c in vista.columnas %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for fila in vista.muestra %}<tr>{% for celda in fila %}<td>{{ celda }}</td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+  {% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'alto/js/alto.js' %}"></script>
+{% endblock %}
