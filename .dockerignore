@@ -1,0 +1,41 @@
+# Credenciales y configuración local (inyectar con --env-file o variables de entorno)
+.env
+.env.*
+
+# Datos reales y archivos generados en ejecución
+run/
+salidas/
+
+# Control de versiones
+.git/
+.gitignore
+.gitattributes
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+db.sqlite3
+staticfiles/
+media/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Scripts locales de Windows
+*.bat
+
+# Temporales del sistema y del editor
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

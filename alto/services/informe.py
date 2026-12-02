@@ -13,8 +13,6 @@ import pandas as pd
 
 from .alto_impacto import HORAS_MINIMAS
 
-TABLA_CAUSAS_DEFECTO = "BRAE.QA_TFDDCAUSAS_SP7@BRAEPROD"
-
 # Formato de las fechas del informe (FECHA_INICIAL, FECHA_FINAL y FECHA_ESTIMADA_RESTABLECIMIENTO).
 FORMATO_FECHA = "%d/%m/%Y %H:%M:%S.000"  # igual al informe de referencia: 23/11/2026 15:58:04.000
 SEPARADOR_CSV = ","
@@ -124,7 +122,7 @@ def construir_mapa_iua(
 # --------------------------------------------------------------------------------------
 # Causas CREG
 # --------------------------------------------------------------------------------------
-def cargar_causas_creg(engine, tabla: str = TABLA_CAUSAS_DEFECTO) -> tuple[dict[str, str], list[str]]:
+def cargar_causas_creg(engine, tabla: str) -> tuple[dict[str, str], list[str]]:
     """FDD_DESCRIPCION_CREG -> FDD_CAUSA_CREG. Devuelve también avisos de descripciones ambiguas."""
     with engine.connect() as conn:
         causas = pd.read_sql(f"SELECT FDD_DESCRIPCION_CREG, FDD_CAUSA_CREG FROM {tabla}", conn)

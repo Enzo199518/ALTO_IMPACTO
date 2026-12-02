@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    image: s0023-alto-impacto:latest
+    container_name: s0023-alto-impacto
+    ports:
+      - "8023:8023"
+    env_file:
+      - .env
+    volumes:
+      - ./run:/app/run
+      - ./salidas:/app/salidas
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+        reservations:
+          cpus: "0.5"
+          memory: 256M

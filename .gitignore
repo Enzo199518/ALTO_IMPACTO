@@ -23,3 +23,8 @@ media/
 Thumbs.db
 .vscode/
 .idea/
+
+
+*.tar.gz
+*.tar
+*.zip
